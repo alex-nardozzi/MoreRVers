@@ -1,6 +1,6 @@
 # MoreRVers - Multiplayer Expansion Mod for RV There Yet?
 
-![Version](https://img.shields.io/badge/version-1.0.1-blue)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![Game](https://img.shields.io/badge/game-RV%20There%20Yet%3F-orange)
 ![Modloader](https://img.shields.io/badge/modloader-UE4SS-purple)
 
@@ -11,6 +11,17 @@ A runtime mod that increases the multiplayer player cap beyond the default 4-pla
 ## Overview
 
 This mod patches the game's multiplayer cap at runtime, allowing you to host sessions with more than the default 4 players. The modification uses UE4SS for runtime patching without requiring binary editing or permanent game file changes.
+
+## Game 1.5 and crossplay
+
+Version 1.2.0 targets game 1.5 (UE 5.6, build 27228183).
+
+- Use **UE4SS v4.0.0** or newer. The `ue4ss-experimental` folder in this repo is an older October 2025 snapshot.
+- The game checks the cap in two places: the engine default (`Default__GameSession`, checked when a player connects over the network) and the live session (checked at login). The mod sets both.
+- The same value is sent to Steam lobbies and to the Epic session used for crossplay. The mod does not change the crossplay or privacy settings: turn crossplay on in the game as usual, and invite-only or friends-only rules still apply.
+- Only the PC host needs the mod (tested with a PS5 joining a PC host). Consoles cannot run it, so a console host stays at 4 players.
+- Do not use this to add more than 4 *split-screen* players on one machine; the game crashes.
+- Press **F9** in game to write the current cap, player count and crossplay state to `ue4ss\UE4SS.log`.
 
 ## Features
 
@@ -51,7 +62,7 @@ This package includes UE4SS experimental and MoreRVers pre-configured. Just extr
 Use this if you already have UE4SS experimental installed and configured.
 
 **Requirements:**
-- [UE4SS experimental branch](https://github.com/UE4SS-RE/RE-UE4SS/releases) (3.0.1+)
+- [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS/releases) v4.0.0 or newer
 - RV There Yet? (Steam version)
 
 **Installation:**
@@ -113,11 +124,11 @@ The game must be restarted for configuration changes to take effect.
 
 ## Verification
 
-Successful installation can be verified by checking the UE4SS console for the following messages:
+Successful installation can be verified by checking `ue4ss\UE4SS.log` for the following messages:
 
 ```
-[MoreRVers] [INFO] MoreRVers v1.0.0 loading. Target cap=8 (hard max 24)
-[MoreRVers] [INFO] Applied MaxPlayers override: 4 → 8
+[MoreRVers] [INFO] MaxPlayers 4 -> 8 (startup) GameSession /Script/Engine.Default__GameSession
+[MoreRVers] [INFO] Session cap is now 8 players
 ```
 
 ## Troubleshooting
@@ -125,13 +136,13 @@ Successful installation can be verified by checking the UE4SS console for the fo
 ### Mod fails to load
 
 - Check UE4SS console for error messages
-- Verify UE4SS 3.0.1 or higher is installed
+- Verify UE4SS 4.0.0 or higher is installed
 - Confirm file structure matches the documented structure
 - Ensure mod is enabled in `mods.txt`
 
 ### Player limit remains at 4
 
-- Check console for "Applied MaxPlayers override" confirmation message
+- Check `ue4ss\UE4SS.log` for the "Session cap is now" message, or press F9 while hosting
 - Test with `MaxPlayers = 1` to verify mod functionality
 - Review `UE4SS-settings.ini` to ensure Lua scripting is enabled
 
@@ -152,4 +163,5 @@ MIT License. See LICENSE file for details.
 ## Credits
 
 - **UE4SS Team** - Unreal Engine modding framework
+- **Gidan95** - found the `Default__GameSession` cap in game 1.4 (PR 19)
 - **RV There Yet? Community** - Testing and feedback
